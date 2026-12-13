@@ -1,4 +1,4 @@
-#成员二 用AVL树实现对周围地点的记录
+//成员二 用AVL树实现对周围地点的记录
 #include "AvlSpatialIndex.h"
 
 #include <algorithm>
