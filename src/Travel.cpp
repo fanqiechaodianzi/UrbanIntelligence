@@ -1,3 +1,4 @@
+#include "TravelMode.h"
 #include "Travel.h"
 #include <cmath>
 namespace weekend
@@ -22,20 +23,14 @@ namespace weekend
     {
         TravelCost res{};
         res.distanceMeters = geographicDistanceMeters(a, b);
-        if (res.distanceMeters < 1e-6) {
+        if (res.distanceMeters < 1e-6)
+        {
             res.minutes = 0;
             return res;
         }
-        if (localTravel)
-        {
-            double sp = 4500.0 / 60.0;
-            res.minutes = static_cast<int>(std::ceil(res.distanceMeters * 1.3 / sp));
-        }
-        else
-        {
-            double sp = 15000.0 / 60.0;
-            res.minutes = static_cast<int>(std::ceil(res.distanceMeters / sp)) + 10;
-        }
+        TravelMode mode = TravelMode::Auto;
+        res.minutes = travelMinutes(res.distanceMeters, mode);
         return res;
     }
+
 }
