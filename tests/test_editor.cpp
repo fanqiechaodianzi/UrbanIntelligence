@@ -59,7 +59,7 @@ int main() {
     assert(travelMinutes(1000,TravelMode::Auto)==18);
     POIRepository repo;
     repo.loadCSV("data/test_poi.csv");
-    QuadTree tree(repo.all());
+    AvlSpatialIndex tree(repo.all());
     ItineraryEditor e(repo,tree);
     auto q=read("data/request.json");
     assert(!e.undo() && !e.redo() && !e.replan());
