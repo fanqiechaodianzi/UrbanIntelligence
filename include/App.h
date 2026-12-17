@@ -4,7 +4,7 @@
 
 #include "Models.h"
 #include "POIRepository.h"
-#include "QuadTree.h"
+#include "AVLTree.h"
 
 namespace weekend {
 
@@ -12,7 +12,7 @@ namespace weekend {
 PlanResult runPlanning(
     const UserRequest& request,
     const POIRepository& repository,
-    const QuadTree& spatialIndex
+    const AvlSpatialIndex& spatialIndex
 );
 
 } // namespace weekend
