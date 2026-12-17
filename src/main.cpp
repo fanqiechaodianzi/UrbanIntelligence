@@ -18,7 +18,7 @@ int main(int argc,char* argv[]) {
     try {
         repo.loadCSV(argv[1]);
         if(repo.all().empty()) throw std::runtime_error("地点数据为空。");
-        QuadTree tree(repo.all());
+        AvlSpatialIndex tree(repo.all());
         const std::string mode=argv[2];
         if(argc==4 && mode!="--serve") throw std::invalid_argument("多余的命令行参数。");
         if(mode=="--serve") {
