@@ -16,7 +16,7 @@ class ItineraryEditor {
         std::string form; // 仅用于恢复界面中“跟大家一起”等选项
     };
     const POIRepository& repo;
-    const QuadTree& index;
+    const AvlSpatialIndex& index;
     Snapshot current;
     DoublyLinkedList<PlanStop> stops;
     LinkedStack<Snapshot> undoStack,redoStack;
@@ -28,7 +28,7 @@ class ItineraryEditor {
     bool contains(const POIId& id) const;
     bool change(const POIId& id, const POIId* replacement);
 public:
-    ItineraryEditor(const POIRepository& r,const QuadTree& tree):repo(r),index(tree) {}
+    ItineraryEditor(const POIRepository& r,const AvlSpatialIndex& tree):repo(r),index(tree) {}
     bool plan(const UserRequest&,PlanStyle preferred=PlanStyle::Balanced,std::string form={},
               TravelSettings travel={});
     TravelMode travelMode() const { return current.travel.group; }
