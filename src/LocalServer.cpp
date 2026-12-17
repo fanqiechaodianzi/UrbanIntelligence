@@ -24,7 +24,7 @@ using Request=http::request<http::string_body>;
 
 struct Server {
     const POIRepository& repo;
-    const QuadTree& tree;
+    const AvlSpatialIndex& tree;
     const std::string host;
     std::map<std::string,std::unique_ptr<ItineraryEditor>> sessions;
 
@@ -113,7 +113,7 @@ void acceptNext(tcp::acceptor& acceptor,Server& server) {
     });
 }
 }
-void serveLocal(const POIRepository& repo,const QuadTree& tree,unsigned short port) {
+void serveLocal(const POIRepository& repo,const AvlSpatialIndex& tree,unsigned short port) {
     if(!std::ifstream("frontend/index.html")) throw std::runtime_error("请从项目根目录启动网页服务。");
     asio::io_context io;
     tcp::acceptor listener(io,{asio::ip::address_v4::loopback(),port});
