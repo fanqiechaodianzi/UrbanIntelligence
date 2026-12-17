@@ -58,7 +58,7 @@ std::vector<GeoPoint> getSearchCenters(
 std::vector<POI> collectCandidatePOIs(
     const UserRequest& request,
     const POIRepository& repository,
-    const QuadTree& spatialIndex,
+    const AvlSpatialIndex& spatialIndex,
     double radiusMeters
 ) {
     // 用于去重
@@ -132,7 +132,7 @@ int styleIndex(PlanStyle style) {
 PlanResult runPlanning(
     const UserRequest& request,
     const POIRepository& repository,
-    const QuadTree& spatialIndex
+    const AvlSpatialIndex& spatialIndex
 ) {
     PlanResult result;
     // --------------------------------------
