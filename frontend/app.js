@@ -1,4 +1,3 @@
-// 成员5：前端逻辑
 // 地点、规划结果和编辑历史由本机 C++ 程序提供。
 const places = [];
 // 与 C++ TravelMode.h 共用的出行方式、速度（公里/小时）和额外分钟数。
@@ -122,7 +121,7 @@ function initPage() {
   const mealTypes = {None:"不安排正餐",Flexible:"吃一顿，时间灵活",First:"先吃饭",Middle:"中途吃饭",Last:"最后吃饭"};
   const defaults = () => ({
     date:nextWeekend(), travelMode:"Auto", origin:origins[0].id, start:"13:00", duration:240, back:false,
-    interests:[], meal:"None", must:[], skip:[], people:[null,null]
+    interests:[], meal:"None", must:[], skip:[], people:[null,null], names:[]
   });
   const session = () => ({draft:defaults(), current:null});
   const sessions = {Single:session(), Group:session()};
@@ -133,7 +132,9 @@ function initPage() {
   const titleFor = id => byId.get(id)?.name || id;
   const sheet = $("sheet");
   const fields = $("fields");
-  const personName = i => i ? "朋友 " + i : "我";
+  const defaultName = i => i ? "朋友 " + i : "我";
+  // 称呼只用于显示，恢复共同安排时保留名字，成员编号始终不变。
+  const personName = (d,i) => d.names?.[i]?.trim() || defaultName(i);
   const personalDefaults = d => ({origin:d.origin,
     back:d.back, interests:[], preferred:[]});
   const screens = ["welcome","modes","request","results"];
@@ -228,7 +229,7 @@ function initPage() {
     $("groupFields").hidden = !group();
     $("less").disabled = d.people.length <= 2;
     $("count").textContent = d.people.length + " 人同行";
-    const custom = d.people.filter(Boolean).length;
+    const custom = d.people.filter((p,i)=>p || d.names?.[i]?.trim()).length;
     $("personal").textContent = custom ? custom + " 人已单独设置" : "有人安排不同？";
     $("timing").replaceChildren(icon("date"), dateLabel(d.date) + " · " + d.start + " · " + d.duration/60 + " 小时");
     const loc = node("span",origin(d.origin).name + "出发" + (d.back ? "，需返回" : ""));
@@ -241,12 +242,18 @@ function initPage() {
   }
   $("more").onclick = () => { state().draft.people.push(null); renderForm(); };
   $("less").onclick = () => {
-    const list = state().draft.people;
+    const d = state().draft;
+    const list = d.people;
     if (list.length <= 2) return;
-    if (list.at(-1)) {
-      openSheet("移除" + personName(list.length-1) + "？", () => {list.pop(); renderForm();}, "确认移除");
+    const removeLast = () => {
+      list.pop();
+      if (d.names) d.names.splice(list.length);
+      renderForm();
+    };
+    if (list.at(-1) || d.names?.[list.length-1]?.trim()) {
+      openSheet("移除" + personName(d,list.length-1) + "？", removeLast, "确认移除");
       fields.append(node("p","这位朋友的单独设置也会移除。"));
-    } else { list.pop(); renderForm(); }
+    } else removeLast();
   };
 
   // All dialogs edit a draft. Closing without saving leaves the trip untouched.
@@ -307,19 +314,27 @@ function initPage() {
     field(grid,"最早出发",d,"start","time");
     field(grid,"能玩多久",d,"duration",Object.fromEntries([60,90,120,180,240,300,360,480].map(n => [n,n/60+" 小时"])));
     check(fields,"结束后回到出发地",d,"back");
-    if (group()) fields.append(node("p","出发时间和游玩时长对所有人都生效。","hint"));
+    if (group()) fields.append(node("p","填大家最早能出发的时间。我们会按各自路程倒推出发时间，方便一起到达。","hint"));
   };
   $("personal").onclick = () => {
     const draft = structuredClone(state().draft);
     const selected = {index:0};
     openSheet("单独安排",() => { state().draft = draft; renderForm(); });
     const body = node("div","","personal-options");
-    const names = Object.fromEntries(draft.people.map((_,i) => [i,personName(i)]));
+    draft.names = draft.people.map((_,i) => draft.names?.[i]?.trim() || "");
+    const names = Object.fromEntries(draft.people.map((_,i) => [i,personName(draft,i)]));
     const select = field(fields,"选一位同行人",selected,"index",names,renderPerson);
     fields.append(body);
     function renderPerson() {
       const i = selected.index;
       body.replaceChildren();
+      const nickname = field(body,"怎么称呼（选填）",draft.names,i,"text",()=>{
+        select.options[i].textContent = personName(draft,i);
+      });
+      nickname.required = false;
+      nickname.placeholder = defaultName(i);
+      nickname.maxLength = 16;
+      nickname.autocomplete = "off";
       const saved=draft.people[i];
       const shared=!saved || saved.onlyTravel;
       const p=shared ? personalDefaults(draft) : saved;
@@ -397,7 +412,7 @@ function initPage() {
     const members = (group() ? d.people : [null]).map((custom,i) => {
       const p = !custom || custom.onlyTravel ? d : custom;
       const from = origin(p.origin);
-      return {memberId:i ? "member-"+i : "A", displayName:personName(i), startLocationName:from.name,
+      return {memberId:i ? "member-"+i : "A", displayName:personName(d,i), startLocationName:from.name,
         startLocation:from.location, availableStartMinute:start, availableEndMinute:end,
         ...(custom?.travelMode && custom.travelMode!=="Follow" ? {travelMode:custom.travelMode} : {}),
         interests:custom && !custom.onlyTravel ? p.interests : group() ? [] : d.interests, preferredPOIIds:(custom?.preferred || []).filter(id => !d.skip.includes(id)),
@@ -532,12 +547,12 @@ function initPage() {
     const maxBack=Math.max(0,...returning.map(p=>p.back));
     const first=stopName(plan.stops[0]);
     const meta=$("routeMeta");
-    const time=node("span",d.start+" 出发","out-leave");
+    const time=node("span",group() && varied ? "分别出发" : d.start+" 出发","out-leave");
     const via=node("span",longest ? (varied?"最长约 ":"约 ")+longest+" 分钟" : "已在首站","out-via");
     if(longest && !varied && people.every(p=>p.goVia===people[0].goVia)) via.prepend(node("span",people[0].goVia,"via-mode"));
     const meet=node("span",clock(plan.startMinute)+(group()?" 集合":" 到首站"),"out-meet");
-    const info=button(group()?"各自路程":"路程估算",()=>{
-      openSheet(group()?"各自路程":"路程估算",null,null);
+    const info=button(group()?"出发安排":"路程估算",()=>{
+      openSheet(group()?"各自出发时间":"路程估算",null,null);
       fields.append(node("p",clock(plan.startMinute)+"  "+(group()?first+"集合":"到达"+first),"travel-meet"));
       for(const p of people) {
         const row=node("div","","traveler");
@@ -546,9 +561,15 @@ function initPage() {
         if(Number.isFinite(p.out)) label.append(node("span","去程"+p.goVia+"约 "+p.out+" 分钟"));
         row.append(label);
         if(Number.isFinite(p.out)) {
-          const arrival=start+p.out;
-          const wait=plan.startMinute-arrival;
-          row.append(node("p",d.start+" 出发 → "+clock(arrival)+" 到达"+(wait>0?"，等 "+wait+" 分钟":"")));
+          if (group()) {
+            // 后端已保证集合时刻不早于任何人的最早到达时刻。
+            const leave = plan.startMinute - p.out;
+            const line = node("p");
+            line.append(node("strong","建议 "+clock(leave)+" 出发")," · 预计 "+clock(plan.startMinute)+" 到达");
+            row.append(line);
+          } else {
+            row.append(node("p",d.start+" 出发 → "+clock(start+p.out)+" 到达"));
+          }
         } else row.append(node("p","暂无个人去程估算"));
         if(p.returnToStart && Number.isFinite(p.back)) {
           row.append(node("p",clock(plan.endMinute)+" "+p.backVia+"返程 → "+clock(plan.endMinute+p.back)+" 返回出发地（约 "+p.back+" 分钟）"));
