@@ -17,7 +17,7 @@ namespace weekend {
 namespace detail {
 namespace {
 
-std::string trim(const std::string& value) {
+std::string trim(const std::string& value) {  // 【课内知识 START】串：去掉首尾空白、提取子串
     std::size_t first = 0;
     while (first < value.size() &&
            std::isspace(static_cast<unsigned char>(value[first]))) {
@@ -29,7 +29,7 @@ std::string trim(const std::string& value) {
         --last;
     }
     return value.substr(first, last - first);
-}
+}  // 【课内知识 END】
 
 std::string lowerAscii(std::string value) {
     for (char& ch : value) {
@@ -189,7 +189,7 @@ bool parseCoordinate(const std::string& raw, double& value) {
     }
 }
 
-std::string buildAddress(const std::vector<std::string>& row,
+std::string buildAddress(const std::vector<std::string>& row,  // 【课内知识 START】串：按字段顺序拼接地址
                          const ColumnMap& columns) {
     const std::string full = trim(getField(row, columns.fullAddress));
     if (!full.empty()) return full;
@@ -207,7 +207,7 @@ std::string buildAddress(const std::vector<std::string>& row,
         address += part;
     }
     return address;
-}
+}  // 【课内知识 END】
 
 bool oneOf(const std::string& value,
            std::initializer_list<const char*> choices) {

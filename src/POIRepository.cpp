@@ -33,9 +33,9 @@ void POIRepository::loadCSV(const std::string& filename) {
     categoryIndex_ = std::move(newCategoryIndex);
 }
 
-const std::vector<POI>& POIRepository::all() const {
+const std::vector<POI>& POIRepository::all() const {  // 【课内知识 START】顺序表：返回全部地点
     return pois_;
-}
+}  // 【课内知识 END】
 
 const POI* POIRepository::findById(const POIId& id) const {
     const std::size_t* index = idToIndex_.find(id);
@@ -43,7 +43,7 @@ const POI* POIRepository::findById(const POIId& id) const {
     return &pois_[*index];
 }
 
-bool POIRepository::containsCaseInsensitiveAscii(const std::string& text,
+bool POIRepository::containsCaseInsensitiveAscii(const std::string& text,  // 【课内知识 START】串的暴力匹配（BF）：逐位置尝试比较
                                                  const std::string& keyword) {
     if (keyword.empty()) return true;
 
@@ -64,9 +64,9 @@ bool POIRepository::containsCaseInsensitiveAscii(const std::string& text,
         if (matches) return true;
     }
     return false;
-}
+}  // 【课内知识 END】
 
-std::vector<POIId> POIRepository::findByName(const std::string& keyword) const {
+std::vector<POIId> POIRepository::findByName(const std::string& keyword) const {  // 【课内知识 START】顺序遍历：按名称搜索
     std::vector<POIId> result;
     if (keyword.empty()) return result;
 
@@ -76,12 +76,12 @@ std::vector<POIId> POIRepository::findByName(const std::string& keyword) const {
         }
     }
     return result;
-}
+}  // 【课内知识 END】
 
-std::vector<POIId> POIRepository::findByCategory(POICategory category) const {
+std::vector<POIId> POIRepository::findByCategory(POICategory category) const {  // 【课内知识 START】顺序表：按类别下标访问
     const std::size_t index = static_cast<std::size_t>(category);
     if (index >= categoryCount_) return {};
     return categoryIndex_[index];
-}
+}  // 【课内知识 END】
 
 } // namespace weekend
