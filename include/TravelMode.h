@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <utility>
 #include <unordered_map>
 #include <stdexcept>
 #include <string>
@@ -65,6 +66,55 @@ namespace weekend {
             return it == personal.end() ? group : it->second;
         }
     };
+
+class TravelModeScope
+{
+private:
+
+    inline static thread_local
+        const TravelModeScope* active = nullptr;
+
+    const TravelModeScope* previous;
+
+    const TravelSettings settings;
+
+public:
+
+    explicit TravelModeScope(TravelSettings modes)
+        : previous(active),
+          settings(std::move(modes))
+    {
+        active = this;
+    }
+
+    // 离开当前作用域时恢复之前的交通方式
+    ~TravelModeScope()
+    {
+        active = previous;
+    }
+
+    TravelModeScope(const TravelModeScope&) = delete;
+
+    TravelModeScope& operator=(
+        const TravelModeScope&
+    ) = delete;
+
+    // 获取当前交通方式
+    static TravelMode current()
+    {
+        return active
+            ? active->settings.group
+            : TravelMode::Auto;
+    }
+
+    // 获取指定成员的交通方式
+    static TravelMode forMember(const std::string& id)
+    {
+        return active
+            ? active->settings.forMember(id)
+            : TravelMode::Auto;
+    }
+};
 
     inline int travelMinutes(double meters, TravelMode mode)
     {

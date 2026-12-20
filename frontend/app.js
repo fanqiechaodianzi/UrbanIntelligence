@@ -4,7 +4,9 @@ const places = [];
 const transportNames={Auto:"智能安排",Walk:"步行",Bike:"骑行",Transit:"公共交通",Car:"打车/驾车"};
 const transportParams={Walk:[4.5,0],Bike:[12,2],Transit:[20,10],Car:[30,5]};
 function travelMeters(a,b) {
-  return Math.hypot((a.latitude-b.latitude)*111000,(a.longitude-b.longitude)*86000);
+  const rad=Math.PI/180;
+  const h=Math.sin((a.latitude-b.latitude)*rad/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin((a.longitude-b.longitude)*rad/2)**2;
+  return 2*6371000*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
 }
 function segmentMode(choice,meters) {
   if (choice && choice!=="Auto") return choice;
@@ -14,7 +16,7 @@ function segmentLabel(choice,meters) {
   return meters>0 ? transportNames[segmentMode(choice,meters)] : "";
 }
 function howTravelWorks(choice,people=[]) {
-  const choices=new Set([choice || "Auto",...people.map(p=>p.travelMode).filter(Boolean)]);
+  const choices=new Set([choice || "Auto",...people.map(p=>p.travelMode).filter(m=>m && m!=="Follow")]);
   const auto=choices.delete("Auto");
   if(auto) ["Walk","Bike","Transit"].forEach(key=>choices.add(key));
   const modes=[...choices];
@@ -128,7 +130,7 @@ function initPage() {
   let mode = "Single", screen = "welcome", tick = 0;
   const state = () => sessions[mode];
   const group = () => mode === "Group";
-  const origin = id => origins.find(item => item.id === id);
+  const origin = id => origins.find(item => item.id === id) || byId.get(id);
   const titleFor = id => byId.get(id)?.name || id;
   const sheet = $("sheet");
   const fields = $("fields");
@@ -299,7 +301,83 @@ function initPage() {
     el.append(input,label);
     parent.append(el);
   }
-  const stations = Object.fromEntries(origins.map(o => [o.id,o.name]));
+  function originField(parent, label, model) {
+    const wrap = node("div", "", "field");
+    wrap.append(node("span", label));
+
+    // 创建搜索框
+    const search = node("input");
+    search.type = "search";
+    search.placeholder = "搜索学校、商场、景点等";
+    search.setAttribute("aria-label", label + "搜索");
+
+    // 创建地点选择菜单
+    const select = node("select");
+    select.required = true;
+    select.setAttribute("aria-label", label);
+
+    function renderOptions() {
+        const keyword = search.value.trim().toLowerCase();
+
+        // 保留原来的三个常用地点，并加入真实 POI
+        const candidates = [...origins, ...places].filter(p =>
+            p.location &&
+            Number.isFinite(p.location.latitude) &&
+            Number.isFinite(p.location.longitude) &&
+            (
+                p.name.toLowerCase().includes(keyword) ||
+                (p.address || "").toLowerCase().includes(keyword)
+            )
+        );
+
+        // 保留当前已选择的地点
+        const current = origin(model.origin);
+
+        // 每次最多展示50条，避免下拉框过于庞大
+        const results = new Map();
+
+        if (current) {
+            results.set(current.id, current);
+        }
+
+        candidates.slice(0, 50).forEach(p => {
+            results.set(p.id, p);
+        });
+
+        select.replaceChildren();
+
+        results.forEach(p => {
+            const detail = p.address ||
+                (byId.has(p.id) ? p.id : "");
+
+            const option = new Option(
+                p.name + (detail ? " · " + detail : ""),
+                p.id
+            );
+
+            select.add(option);
+        });
+
+        select.value = model.origin;
+    }
+
+    // 根据用户输入实时筛选地点
+    search.oninput = renderOptions;
+
+    search.onkeydown = e => {
+        if (e.key === "Enter") e.preventDefault();
+    };
+
+    // 用户选择地点后保存真实地点ID
+    select.onchange = () => {
+        model.origin = select.value;
+    };
+
+    wrap.append(search, select);
+    parent.append(wrap);
+
+    renderOptions();
+}
   $("when").onclick = () => {
     const d = structuredClone(state().draft);
     openSheet(group() ? "大家的出发安排" : "什么时候出发？", () => {
@@ -310,7 +388,7 @@ function initPage() {
     const grid = node("div","","form-grid");
     fields.append(grid);
     field(grid,"日期",d,"date","date");
-    field(grid,"从哪里出发",d,"origin",stations);
+    originField(grid, "从哪里出发", d);
     field(grid,"最早出发",d,"start","time");
     field(grid,"能玩多久",d,"duration",Object.fromEntries([60,90,120,180,240,300,360,480].map(n => [n,n/60+" 小时"])));
     check(fields,"结束后回到出发地",d,"back");
@@ -350,7 +428,7 @@ function initPage() {
         body.append(button("另设出发地、返程和兴趣",flip,"link"));
         return;
       }
-      field(body,"出发地",p,"origin",stations);
+      originField(body, "出发地", p);
       check(body,"结束后回到出发地",p,"back");
       const wrap = node("div","","pills");
       body.append(node("p","个人兴趣（可选）","hint"),wrap);

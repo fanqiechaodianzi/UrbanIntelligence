@@ -2,6 +2,7 @@
 #include "RequestIO.h"
 #include <boost/json.hpp>
 #include <sstream>
+#include <iterator>
 #include <stdexcept>
 
 namespace weekend {
@@ -31,7 +32,7 @@ std::string catalogJson(const POIRepository& repo) {
     for(const auto& p:repo.all()) {
         const auto i=static_cast<std::size_t>(p.category);
         if(i>=std::size(names)) continue;
-        out.emplace_back(json::object{{"id",p.id},{"name",p.name},{"category",names[i]}});
+        out.emplace_back(json::object{{"id", p.id},{"name", p.name},{"category", names[i]},{"address", p.address},{"location", json::object{{"latitude", p.location.latitude},{"longitude", p.location.longitude}}}});
     }
     return json::serialize(out);
 }

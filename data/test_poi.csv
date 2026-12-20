@@ -1,1 +1,19 @@
-# 全组统一测试数据占位
+@type,@id,name,amenity,shop,tourism,office,leisure,addr:full,addr:postcode,addr:city,addr:district,addr:street,addr:housenumber,@lat,@lon
+demo,cafe,示例咖啡馆,cafe,,,,,,,,,,,39.135000,117.209000
+demo,yard,示例小院咖啡,cafe,,,,,,,,,,,39.136000,117.210500
+demo,book,示例书店,,books,,,,,,,,,,39.137000,117.212000
+demo,books,示例河畔书店,,books,,,,,,,,,,39.138000,117.213500
+demo,river,示例河畔步道,,,viewpoint,,,,,,,,,39.139000,117.215000
+demo,wheel,示例游乐园,,,theme_park,,,,,,,,,39.140000,117.209000
+demo,avenue,示例历史街区,,,heritage,,,,,,,,,39.141000,117.210500
+demo,italy,示例建筑,,,attraction,,,,,,,,,39.142000,117.212000
+demo,museum,示例博物馆,,,museum,,,,,,,,,39.143000,117.213500
+demo,natural,示例自然博物馆,,,museum,,,,,,,,,39.144000,117.215000
+demo,park,示例公园,,,,,park,,,,,,,39.145000,117.209000
+demo,garden,示例花园,,,,,garden,,,,,,,39.146000,117.210500
+demo,mall,示例商场,,mall,,,,,,,,,,39.147000,117.212000
+demo,shop,示例商店,,clothes,,,,,,,,,,39.148000,117.213500
+demo,snacks,示例小吃店,fast_food,,,,,,,,,,,39.149000,117.215000
+demo,market,示例美食市场,food_court,,,,,,,,,,,39.150000,117.209000
+demo,meal,示例餐馆,restaurant,,,,,,,,,,,39.151000,117.210500
+demo,bistro,示例小餐馆,restaurant,,,,,,,,,,,39.152000,117.212000

@@ -1,6 +1,7 @@
 #include "TravelMode.h"
 #include "Travel.h"
 #include <cmath>
+#include <algorithm>
 namespace weekend
 {
     constexpr double PI = 3.14159265358979323846;
@@ -16,7 +17,7 @@ namespace weekend
         double dLon = lon2 - lon1;
         double sinLat = sin(dLat / 2.0);
         double sinLon = sin(dLon / 2.0);
-        return 2 * R * asin(sqrt(sinLat * sinLat + cos(lat1) * cos(lat2) * sinLon * sinLon));
+        return 2 * R * asin(sqrt(std::clamp(sinLat * sinLat + cos(lat1) * cos(lat2) * sinLon * sinLon, 0.0, 1.0)));
     }
 
     TravelCost estimateTravel(const GeoPoint& a, const GeoPoint& b, bool localTravel)
@@ -28,7 +29,9 @@ namespace weekend
             res.minutes = 0;
             return res;
         }
-        TravelMode mode = TravelMode::Auto;
+        // 作用域负责区分组内交通与个人通勤，保留原公共签名。
+        (void)localTravel;
+        TravelMode mode = TravelModeScope::current();
         res.minutes = travelMinutes(res.distanceMeters, mode);
         return res;
     }

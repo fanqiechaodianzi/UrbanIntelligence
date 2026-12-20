@@ -1,1 +1,34 @@
-{}
+{
+  "mode": "Single",
+  "activityDate": "2026-12-19",
+  "windowStartMinute": 780,
+  "windowEndMinute": 1260,
+  "travelMode": "Auto",
+  "mealTiming": "None",
+  "mandatoryPOIIds": [
+    "demo:cafe"
+  ],
+  "excludedPOIIds": [
+    "demo:museum"
+  ],
+  "sharedInterests": [],
+  "allowDiscovery": true,
+  "members": [
+    {
+      "memberId": "A",
+      "displayName": "我",
+      "startLocationName": "天津站（测试）",
+      "startLocation": {
+        "latitude": 39.134,
+        "longitude": 117.208
+      },
+      "availableStartMinute": 780,
+      "availableEndMinute": 1260,
+      "interests": [
+        "CafeBookstore"
+      ],
+      "preferredPOIIds": [],
+      "returnToStart": false
+    }
+  ]
+}

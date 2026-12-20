@@ -3,11 +3,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-const exe='bin/WeekendExplorer.exe';
+const exe=process.argv[2] || (process.platform==='win32' ? 'build/bin/Release/WeekendExplorer.exe' : 'build/bin/WeekendExplorer');
 const invoke=(task,input)=>execFileSync(exe,['data/test_poi.csv',task],{input,encoding:'utf8'});
 const models={Walk:[4.5,0],Bike:[12,2],Transit:[20,10],Car:[30,5]};
 function cost(a,b,mode) {
-  const d=Math.hypot((a.latitude-b.latitude)*111000,(a.longitude-b.longitude)*86000);
+  const rad=Math.PI/180;
+  const h=Math.sin((a.latitude-b.latitude)*rad/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin((a.longitude-b.longitude)*rad/2)**2;
+  const d=2*6371000*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
   if (!d) return 0;
   if(mode==='Auto') mode=d<=1000?'Walk':d<=3000?'Bike':'Transit';
   const [speed,extra]=models[mode];

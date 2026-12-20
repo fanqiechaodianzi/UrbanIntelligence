@@ -1,0 +1,31 @@
+All member-1 data module tests passed.
+AVL nearby tests passed.
+POIs loaded: 8837
+AVL/scan comparisons passed: 15
+Invalid input checks passed: 3
+[PASS] AVL core
+[PASS] single member scoring
+[PASS] no interests and preferred bonus
+[PASS] citywalk mapping
+[PASS] group different interests
+[PASS] group shared interest and cap
+[PASS] per-category top-k
+[PASS] mandatory low score retained
+[PASS] restaurant retained with K=0
+[PASS] no meal with K=0
+[PASS] K greater than candidate count
+[PASS] empty and invalid inputs
+[PASS] equal scores order
+[PASS] duplicate and excluded
+[PASS] excluded wins over mandatory
+All recommendation tests passed
+方案数量:3
+---方案---
+p1 p2 
+---方案---
+p1 p2 p3 
+---方案---
+p1 p2 p3 
+PASS: fixture, transport, group, meals, editor history, real POI planning (8837)
+Passed schedule, return, scoring, meal and route constraint checks.
+Core checks passed.

@@ -121,14 +121,7 @@ namespace weekend
             return route;
         }
 
-        int findMealIndex(const std::vector<int>& route, int restaurantIdx)
-        {
-            for (int i = 0; i < (int)route.size(); i++)
-            {
-                if (route[i] == restaurantIdx) return i;
-            }
-            return -1;
-        }
+
     }
 
     PlanResult generatePlans(const UserRequest& req, const std::vector<Candidate>& candidates, const RouteEvaluator& evaluate)
@@ -153,72 +146,38 @@ namespace weekend
             if (st == PlanStyle::Relaxed) totalTake = 2;
             if (st == PlanStyle::Explorer) totalTake = 4;
 
-            std::vector<int> basePoints = mandatory;
-            for (int i = 0; i < (int)candidates.size() && (int)basePoints.size() < totalTake; i++)
-            {
-                int idx = g.getIndex(candidates[i].poi.id);
-                if (idx < 0) continue;
-                bool exist = false;
-                for (int p : basePoints) if (p == idx) { exist = true; break; }
-                if (exist) continue;
-                if (candidates[i].poi.category == POICategory::Restaurant) continue;
-                basePoints.push_back(idx);
-            }
-
             std::optional<Plan> bestPlan;
-
-            if (needMeal && !restaurants.empty())
-            {
-                for (int restIdx : restaurants)
-                {
-                    std::vector<int> points = basePoints;
-                    int mealPos = -1;
-
-                    switch (req.mealTiming)
-                    {
-                    case MealTiming::First:
-                        points.insert(points.begin(), restIdx);
-                        mealPos = 0;
-                        break;
-                    case MealTiming::Last:
-                        points.push_back(restIdx);
-                        mealPos = (int)points.size() - 1;
-                        break;
-                    case MealTiming::Middle:
-                    case MealTiming::Flexible:
-                    default:
-                        mealPos = (int)points.size() / 2;
-                        points.insert(points.begin() + mealPos, restIdx);
-                        break;
-                    }
-
-                    int start = points.empty() ? 0 : points[0];
-                    auto route = nearestNeighbor(start, points, g);
-                    route = twoOpt(route, g);
-
-                    int newMealPos = findMealIndex(route, restIdx);
-                    auto draft = buildDraft(route, g, newMealPos);
-                    auto opt = evaluate(draft, st);
-
-                    if (opt.has_value() && opt->feasible)
-                    {
-                        if (!bestPlan.has_value() || opt->totalScore > bestPlan->totalScore)
-                        {
-                            bestPlan = opt;
+            // 尝试从目标站数递减到必去站数；不能为了缩短路线删除必去地点。
+            for (int take = totalTake; take >= 0 && !bestPlan; --take) {
+                std::vector<int> basePoints = mandatory;
+                for (int i = 0; i < (int)candidates.size() && (int)basePoints.size() < take; ++i) {
+                    int idx = g.getIndex(candidates[i].poi.id);
+                    if (idx < 0 || std::find(basePoints.begin(), basePoints.end(), idx) != basePoints.end()) continue;
+                    if (candidates[i].poi.category == POICategory::Restaurant) continue;
+                    basePoints.push_back(idx);
+                }
+                auto consider = [&](const std::vector<int>& route, int mealPos = -1) {
+                    if (route.empty()) return;
+                    auto opt = evaluate(buildDraft(route, g, mealPos), st);
+                    if (opt && opt->feasible && (!bestPlan || opt->totalScore > bestPlan->totalScore)) bestPlan = std::move(opt);
+                };
+                if (needMeal) {
+                    for (int rest : restaurants) {
+                        auto activities = basePoints;
+                        activities.erase(std::remove(activities.begin(), activities.end(), rest), activities.end());
+                        if (!activities.empty()) activities = twoOpt(nearestNeighbor(activities.front(), activities, g), g);
+                        // 餐厅在优化后插入，枚举合法位置，确保 2-opt 不破坏用餐约束。
+                        for (std::size_t pos = 0; pos <= activities.size(); ++pos) {
+                            if (req.mealTiming == MealTiming::First && pos != 0) continue;
+                            if (req.mealTiming == MealTiming::Last && pos != activities.size()) continue;
+                            if (req.mealTiming == MealTiming::Middle && (pos == 0 || pos == activities.size())) continue;
+                            auto route = activities;
+                            route.insert(route.begin() + pos, rest);
+                            consider(route, static_cast<int>(pos));
                         }
                     }
-                }
-            }
-            else
-            {
-                if (!basePoints.empty())
-                {
-                    auto route = nearestNeighbor(basePoints[0], basePoints, g);
-                    route = twoOpt(route, g);
-
-                    auto draft = buildDraft(route, g);
-                    auto opt = evaluate(draft, st);
-                    if (opt.has_value() && opt->feasible) bestPlan = opt;
+                } else if (!basePoints.empty()) {
+                    consider(twoOpt(nearestNeighbor(basePoints.front(), basePoints, g), g));
                 }
             }
 

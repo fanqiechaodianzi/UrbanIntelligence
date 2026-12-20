@@ -71,8 +71,8 @@ std::vector<POI> collectCandidatePOIs(
         request,
         repository
     );
-    // 调用成员2的四叉树空间检索
-    for (const auto& center : centers) {
+    // 调用成员2的 AVL 空间检索
+    if (request.allowDiscovery) for (const auto& center : centers) {
         auto ids = spatialIndex.searchNearby(
             center,
             radiusMeters

@@ -8,7 +8,6 @@ namespace weekend
 {
     class WeightedGraph
     {
-        void refreshEdgeWeights();
     public:
         explicit WeightedGraph(const std::vector<Candidate>& candidates);
         TravelCost getCost(int u, int v)const;
