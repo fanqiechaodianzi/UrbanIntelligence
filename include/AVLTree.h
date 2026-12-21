@@ -10,7 +10,7 @@ namespace weekend {
 class AvlSpatialIndex {
 public:
     explicit AvlSpatialIndex(const std::vector<POI>& pois);
-    ~AvlSpatialIndex();//课内知识，可以提问
+    ~AvlSpatialIndex();//10-13 30 以及类的访问权限是课内知识，可以提问
 
     std::vector<POIId> searchNearby(
         const GeoPoint& center, double radiusMeters) const;
