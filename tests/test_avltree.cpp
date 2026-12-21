@@ -10,15 +10,13 @@
 
 namespace {
 using namespace weekend;
-
 POI makePOI(const POIId& id, double latitude, double longitude) {
     POI poi;
     poi.id = id;
     poi.location.latitude = latitude;
     poi.location.longitude = longitude;
     return poi;
-}
-
+}//之前的类 课内知识 可以提问
 void check(std::vector<POIId> actual, std::vector<POIId> expected,
            const std::string& testName) {
     std::sort(actual.begin(), actual.end());
@@ -27,7 +25,6 @@ void check(std::vector<POIId> actual, std::vector<POIId> expected,
         throw std::runtime_error("Failed: " + testName);
     }
 }
-
 void checkAgainstScan(const std::vector<POI>& pois, const GeoPoint& center,
                       double radiusMeters, const std::string& testName) {
     AvlSpatialIndex index(pois);
@@ -40,7 +37,6 @@ void checkAgainstScan(const std::vector<POI>& pois, const GeoPoint& center,
     check(index.searchNearby(center, radiusMeters), expected, testName);
 }
 } // namespace
-
 int main() {
     const GeoPoint campus{39.10334, 117.16101};
     AvlSpatialIndex empty(std::vector<POI>{});
@@ -79,3 +75,4 @@ int main() {
     }
     std::cout << "AVL nearby tests passed.\n";
 }
+//在小范围内用avl树搜索以及暴力搜索对比测试 ai写的
