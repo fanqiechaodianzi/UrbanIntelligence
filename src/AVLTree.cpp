@@ -9,8 +9,6 @@
 
 namespace weekend {
 namespace {
-
-// 取较小的每纬度米数，让纬度筛选略宽于 Haversine 搜索圆。
 constexpr double metersPerLatitudeDegree = 110000.0;
 
 bool validPoint(const GeoPoint& point) {
@@ -18,15 +16,14 @@ bool validPoint(const GeoPoint& point) {
            point.latitude >= -90.0 && point.latitude <= 90.0 &&
            point.longitude >= -180.0 && point.longitude <= 180.0;
 }
-
-} // namespace
+} // namespace//14-19是课内知识 判断函数 可以提问
 
 struct AvlSpatialIndex::Node {
     POIId id;
     GeoPoint location;
     int height = 1;
     NodePtr left;
-    NodePtr right;
+    NodePtr right;//21-26结构体 课内知识 可以提问
 
     explicit Node(const POI& poi) : id(poi.id), location(poi.location) {}
 };
@@ -39,7 +36,7 @@ AvlSpatialIndex::AvlSpatialIndex(const std::vector<POI>& pois) {
     }
 }
 
-AvlSpatialIndex::~AvlSpatialIndex() = default;
+AvlSpatialIndex::~AvlSpatialIndex() = default;//31-39构造函数以及析构函数 但是形式和课件不太一样
 
 int AvlSpatialIndex::height(const NodePtr& node) {
     return node ? node->height : 0;
@@ -51,7 +48,7 @@ void AvlSpatialIndex::updateHeight(Node& node) {
 
 int AvlSpatialIndex::balanceFactor(const Node& node) {
     return height(node.left) - height(node.right);
-}
+}//41-51关于树的根指定 高度计算 平衡因子 可以提问
 
 AvlSpatialIndex::NodePtr AvlSpatialIndex::rotateLeft(NodePtr node) {
     NodePtr newRoot = std::move(node->right);
@@ -70,13 +67,12 @@ AvlSpatialIndex::NodePtr AvlSpatialIndex::rotateRight(NodePtr node) {
     updateHeight(*newRoot);
     return newRoot;
 }
-
+//53-69 树的左旋右旋 可以提问
 AvlSpatialIndex::NodePtr AvlSpatialIndex::insert(NodePtr node, const POI& poi) {
     if (!node) {
         return std::make_unique<Node>(poi);
     }
 
-    // 先比较纬度，纬度相同时再比较地点 ID。
     const double latitude = poi.location.latitude;
     const double nodeLatitude = node->location.latitude;
     if (latitude < nodeLatitude ||
@@ -88,7 +84,7 @@ AvlSpatialIndex::NodePtr AvlSpatialIndex::insert(NodePtr node, const POI& poi) {
     } else {
         return node;
     }
-
+//avl树插入 可以提问 里面有一些是ai写的 比如指针的动态移动move
     updateHeight(*node);
     const int balance = balanceFactor(*node);
     if (balance > 1) {
@@ -105,14 +101,13 @@ AvlSpatialIndex::NodePtr AvlSpatialIndex::insert(NodePtr node, const POI& poi) {
     }
     return node;
 }
-
+//88-103树非平衡左右旋 课内知识 可以提问
 std::vector<POIId> AvlSpatialIndex::searchNearby(
     const GeoPoint& center, double radiusMeters) const {
     std::vector<POIId> result;
     if (!validPoint(center) || !std::isfinite(radiusMeters) || radiusMeters < 0.0) {
         return result;
     }
-
     const double latitudeOffset = radiusMeters / metersPerLatitudeDegree;
     collectNearby(root_.get(), center, radiusMeters,
                   center.latitude - latitudeOffset,
@@ -126,7 +121,7 @@ void AvlSpatialIndex::collectNearby(
     if (!node) {
         return;
     }
-
+//105-124查找并输出一定点周围的符合一定要求的节点 用了递归 过程是课内知识，可以提问
     const double latitude = node->location.latitude;
     if (latitude >= minLatitude) {
         collectNearby(node->left.get(), center, radiusMeters, minLatitude, maxLatitude, result);
@@ -138,6 +133,6 @@ void AvlSpatialIndex::collectNearby(
     if (latitude <= maxLatitude) {
         collectNearby(node->right.get(), center, radiusMeters, minLatitude, maxLatitude, result);
     }
-}
+}//在候选点处用函数计算出精确的满足要求的节点 可以提问
 
 } // namespace weekend
