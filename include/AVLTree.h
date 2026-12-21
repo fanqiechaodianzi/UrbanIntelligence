@@ -10,7 +10,7 @@ namespace weekend {
 class AvlSpatialIndex {
 public:
     explicit AvlSpatialIndex(const std::vector<POI>& pois);
-    ~AvlSpatialIndex();
+    ~AvlSpatialIndex();//课内知识，可以提问
 
     std::vector<POIId> searchNearby(
         const GeoPoint& center, double radiusMeters) const;
@@ -25,7 +25,7 @@ private:
     static int balanceFactor(const Node& node);
     static NodePtr rotateLeft(NodePtr node);
     static NodePtr rotateRight(NodePtr node);
-    static NodePtr insert(NodePtr node, const POI& poi);
+    static NodePtr insert(NodePtr node, const POI& poi);//static是ai写的，后边全是变量种类＋变量
 
     static void collectNearby(
         const Node* node, const GeoPoint& center, double radiusMeters,
