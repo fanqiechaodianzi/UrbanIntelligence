@@ -79,8 +79,8 @@ bool matchesAnyInterest(
     POICategory category,
     const std::vector<InterestType>& interests
 ) {
-    for (InterestType interest : interests) {
-        if (interestMatchesCategory(interest, category)) {
+    for (std::size_t i = 0; i < interests.size(); i++) {
+        if (interestMatchesCategory(interests[i], category)) {
             return true;
         }
     }
@@ -88,8 +88,8 @@ bool matchesAnyInterest(
 }
 
 bool containsId(const std::vector<POIId>& ids, const POIId& target) {
-    for (const POIId& id : ids) {
-        if (id == target) {
+    for (std::size_t i = 0; i < ids.size(); i++) {
+        if (ids[i] == target) {
             return true;
         }
     }
